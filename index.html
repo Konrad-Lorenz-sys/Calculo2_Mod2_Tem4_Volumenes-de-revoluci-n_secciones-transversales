@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Volúmenes por integrales definidas · Konrad Lorenz</title>
+  <style>
+    :root{
+      --bg:#020617; --panel:#0b1220; --card:#111827; --accent:#22c55e; --accent-soft:#4ade80;
+      --info:#38bdf8; --warn:#f59e0b; --danger:#f87171; --text:#e5e7eb; --muted:#9ca3af;
+      --border:#243244; --shadow:0 18px 42px rgba(2,6,23,.55); --radius:18px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:
+        radial-gradient(circle at top left,rgba(34,197,94,.14),transparent 26%),
+        radial-gradient(circle at bottom right,rgba(56,189,248,.12),transparent 32%),
+        linear-gradient(180deg,#07111f 0,#020617 100%);
+      color:var(--text); min-height:100vh;
+    }
+    .container{max-width:1440px;margin:0 auto;padding:22px 16px 36px}
+    header{display:flex;gap:16px;align-items:center;padding:14px 16px;border-radius:20px;
+      background:linear-gradient(180deg,rgba(15,23,42,.94),rgba(15,23,42,.78));
+      border:1px solid rgba(148,163,184,.26); box-shadow:var(--shadow); margin-bottom:18px;}
+    .brand-logo{width:170px;max-width:35vw;height:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+    .header-copy{display:grid;gap:5px}
+    .institution{font-size:.86rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-soft);font-weight:800}
+    h1{font-size:1.42rem;line-height:1.18}
+    .subtitle{color:var(--muted);font-size:.95rem;max-width:72ch}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+      background:rgba(34,197,94,.14);color:var(--accent-soft);font-size:.76rem;font-weight:800;width:max-content}
+
+    .layout{display:grid;grid-template-columns:370px 1fr;gap:16px}
+    @media(max-width:1180px){.layout{grid-template-columns:1fr} header{flex-direction:column;align-items:flex-start} .brand-logo{width:150px}}
+    .card{background:linear-gradient(180deg,rgba(11,18,32,.98),rgba(2,6,23,.98));
+      border:1px solid rgba(148,163,184,.22); box-shadow:var(--shadow); border-radius:var(--radius); padding:15px;}
+    .stack{display:grid;gap:16px}
+    .section-title{font-size:.98rem;font-weight:800;margin-bottom:10px}
+    .tiny{font-size:.79rem;color:var(--muted)}
+
+    .method-grid{display:grid;gap:10px}
+    .method-btn{text-align:left;border:1px solid rgba(148,163,184,.22);background:#0f172a;color:var(--text);
+      border-radius:16px;padding:12px;cursor:pointer;transition:.18s transform,.18s border-color,.18s background;}
+    .method-btn:hover{transform:translateY(-1px)}
+    .method-btn.active{border-color:rgba(74,222,128,.55);background:linear-gradient(90deg,rgba(34,197,94,.18),rgba(56,189,248,.10));}
+    .method-btn strong{display:block;margin-bottom:4px}
+    .field{display:grid;gap:7px}
+    .field label{font-size:.84rem;font-weight:700;color:#dbe2ea}
+    select,input[type=range]{width:100%}
+    select{background:#0f172a;color:var(--text);border:1px solid rgba(148,163,184,.22);border-radius:12px;padding:10px 12px}
+    input[type=range]{accent-color:var(--accent)}
+    .range-value{font-variant-numeric:tabular-nums;color:var(--accent-soft);font-weight:800}
+    .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .metric{padding:12px;border-radius:14px;background:rgba(15,23,42,.84);border:1px solid rgba(148,163,184,.18)}
+    .metric .k{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+    .metric .v{margin-top:5px;font-size:1.03rem;font-weight:800}
+    .metric small{display:block;color:var(--muted);margin-top:6px;line-height:1.35}
+    .formula{font-family:Cambria, 'Times New Roman', serif;font-size:1.02rem;line-height:1.55;background:rgba(2,6,23,.56);padding:12px;border-radius:14px;border:1px solid rgba(148,163,184,.16)}
+    .insight{padding:12px;border-radius:14px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.2);line-height:1.5}
+
+    .viz-grid{display:grid;grid-template-columns:1.2fr .9fr;gap:16px}
+    @media(max-width:1180px){.viz-grid{grid-template-columns:1fr}}
+    canvas{width:100%;height:auto;border-radius:16px;background:linear-gradient(180deg,#06101d,#030712);border:1px solid rgba(148,163,184,.18)}
+    .caption{margin-top:8px;font-size:.82rem;color:var(--muted)}
+    .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:.8rem}
+    .legend span{display:inline-flex;align-items:center;gap:8px;color:var(--muted)}
+    .sw{width:12px;height:12px;border-radius:999px;display:inline-block}
+    .footer-note{margin-top:16px;padding:12px 14px;border-radius:14px;border:1px dashed rgba(148,163,184,.24);color:var(--muted);line-height:1.5}
+    @media(max-width:720px){.metrics{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <img class="brand-logo" src="data:image/png;base64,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" alt="Logo de la Fundación Universitaria Konrad Lorenz">
+      <div class="header-copy">
+        <div class="institution">Fundación Universitaria Konrad Lorenz</div>
+        <h1>Simulador de aplicaciones de la integral definida</h1>
+        <div class="subtitle">Volúmenes por secciones transversales, discos, arandelas y cascarones cilíndricos. El recurso prioriza lo que sí se puede ver: región generadora, corte representativo y una vista pseudo‑3D del sólido o del método.</div>
+        <div class="pill">Cálculo II · Módulo 2 · Temática 4</div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="stack">
+        <section class="card">
+          <div class="section-title">Método</div>
+          <div class="method-grid" id="methodButtons"></div>
+        </section>
+
+        <section class="card stack">
+          <div>
+            <div class="section-title">Escenario</div>
+            <div class="field">
+              <label for="scenarioSelect">Problema gráfico</label>
+              <select id="scenarioSelect"></select>
+            </div>
+          </div>
+
+          <div class="field" id="shapeField" style="display:none;">
+            <label for="shapeSelect">Forma de la sección transversal</label>
+            <select id="shapeSelect">
+              <option value="square">Cuadrados</option>
+              <option value="triangle">Triángulos equiláteros</option>
+              <option value="semicircle">Semicírculos</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="sliceSlider">Posición del corte representativo: <span class="range-value" id="sliceLabel">0</span></label>
+            <input id="sliceSlider" type="range" min="0" max="100" value="40" />
+          </div>
+
+          <div class="metrics">
+            <div class="metric">
+              <div class="k">Intervalo</div>
+              <div class="v" id="intervalValue">[0, 1]</div>
+              <small>Límites de integración del problema.</small>
+            </div>
+            <div class="metric">
+              <div class="k">Elemento representativo</div>
+              <div class="v" id="elementValue">—</div>
+              <small id="elementText">Descripción geométrica del corte.</small>
+            </div>
+            <div class="metric">
+              <div class="k">Área o elemento lateral</div>
+              <div class="v" id="diffValue">—</div>
+              <small id="diffText">Magnitud asociada al corte en la posición actual.</small>
+            </div>
+            <div class="metric">
+              <div class="k">Volumen total</div>
+              <div class="v" id="volumeValue">—</div>
+              <small id="volumeText">Resultado numérico aproximado por integración.</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="card stack">
+          <div class="section-title">Modelo matemático</div>
+          <div class="formula" id="formulaBox"></div>
+          <div class="insight" id="insightBox"></div>
+          <div class="footer-note" id="footerNote"></div>
+        </section>
+      </aside>
+
+      <main class="stack">
+        <section class="card">
+          <div class="section-title">Región generadora y corte en el plano</div>
+          <canvas id="mainCanvas" width="920" height="540"></canvas>
+          <div class="legend">
+            <span><i class="sw" style="background:#38bdf8"></i> Curva superior / radio externo</span>
+            <span><i class="sw" style="background:#f59e0b"></i> Curva inferior / radio interno</span>
+            <span><i class="sw" style="background:rgba(34,197,94,.55)"></i> Región integrada</span>
+            <span><i class="sw" style="background:#f87171"></i> Corte representativo</span>
+          </div>
+          <div class="caption">La banda roja muestra el elemento diferencial que luego se convierte en sección, disco, arandela o cascarón.</div>
+        </section>
+
+        <section class="card">
+          <div class="section-title" id="secondaryTitle">Vista geométrica del método</div>
+          <canvas id="secondaryCanvas" width="920" height="400"></canvas>
+          <div class="caption" id="secondaryCaption">Aquí se representa el sólido o el elemento geométrico que justifica la integral.</div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+<script>
+const methods = [
+  {id:'cross', name:'Secciones transversales', blurb:'Se integra el área A(x) de cada corte.'},
+  {id:'disk', name:'Discos', blurb:'Región bajo una curva que gira alrededor del eje x.'},
+  {id:'washer', name:'Arandelas', blurb:'Giro de una región entre dos curvas.'},
+  {id:'shell', name:'Cascarones cilíndricos', blurb:'Capas alrededor del eje y.'}
+];
+
+const scenarios = {
+  cross: [
+    {id:'cross1', label:'Base entre y = 2√x y el eje x en [0, 4]', a:0, b:4,
+      top:(x)=>2*Math.sqrt(Math.max(x,0)), bottom:(x)=>0,
+      topLabel:'2√x', bottomLabel:'0'},
+    {id:'cross2', label:'Base entre y = 3 - x/2 y el eje x en [0, 4]', a:0, b:4,
+      top:(x)=>3 - x/2, bottom:(x)=>0,
+      topLabel:'3 - x/2', bottomLabel:'0'}
+  ],
+  disk: [
+    {id:'disk1', label:'y = 1 + x²/6 sobre [0, 3], giro alrededor del eje x', a:0, b:3,
+      outer:(x)=>1 + x*x/6, inner:(x)=>0, outerLabel:'1 + x²/6', innerLabel:'0'},
+    {id:'disk2', label:'y = 2√x sobre [0, 4], giro alrededor del eje x', a:0, b:4,
+      outer:(x)=>2*Math.sqrt(Math.max(x,0)), inner:(x)=>0, outerLabel:'2√x', innerLabel:'0'}
+  ],
+  washer: [
+    {id:'wash1', label:'Entre y = 3 - x²/8 y y = 1 + x/8 en [0, 4]', a:0, b:4,
+      outer:(x)=>3 - x*x/8, inner:(x)=>1 + x/8, outerLabel:'3 - x²/8', innerLabel:'1 + x/8'},
+    {id:'wash2', label:'Entre y = 2.6 + 0.35cos(x/1.2) y y = 0.9 + 0.15x en [0, 4]', a:0, b:4,
+      outer:(x)=>2.6 + 0.35*Math.cos(x/1.2), inner:(x)=>0.9 + 0.15*x, outerLabel:'2.6 + 0.35cos(x/1.2)', innerLabel:'0.9 + 0.15x'}
+  ],
+  shell: [
+    {id:'shell1', label:'y = 4 - x²/4 sobre [0, 4], giro alrededor del eje y', a:0, b:4,
+      top:(x)=>4 - x*x/4, bottom:(x)=>0, topLabel:'4 - x²/4', bottomLabel:'0'},
+    {id:'shell2', label:'y = 1 + √(4 - x) sobre [0, 4], giro alrededor del eje y', a:0, b:4,
+      top:(x)=>1 + Math.sqrt(Math.max(4-x,0)), bottom:(x)=>0, topLabel:'1 + √(4 - x)', bottomLabel:'0'}
+  ]
+};
+
+const shapeData = {
+  square: {name:'cuadrado', area:(w)=>w*w, formula:'A(x) = [base(x)]²'},
+  triangle: {name:'triángulo equilátero', area:(w)=>Math.sqrt(3)/4*w*w, formula:'A(x) = (√3/4)[base(x)]²'},
+  semicircle: {name:'semicírculo', area:(w)=>Math.PI/8*w*w, formula:'A(x) = (π/8)[base(x)]²'}
+};
+
+const mainCanvas = document.getElementById('mainCanvas');
+const mainCtx = mainCanvas.getContext('2d');
+const secCanvas = document.getElementById('secondaryCanvas');
+const secCtx = secCanvas.getContext('2d');
+const scenarioSelect = document.getElementById('scenarioSelect');
+const shapeSelect = document.getElementById('shapeSelect');
+const shapeField = document.getElementById('shapeField');
+const sliceSlider = document.getElementById('sliceSlider');
+const methodButtons = document.getElementById('methodButtons');
+
+const state = { method:'cross', scenarioId:'cross1', shape:'square', t:0.4 };
+
+function simpson(fn,a,b,n=600){
+  if(n%2===1) n += 1;
+  const h=(b-a)/n;
+  let s=fn(a)+fn(b);
+  for(let i=1;i<n;i++){
+    const x=a+i*h;
+    s += fn(x)*(i%2===0?2:4);
+  }
+  return s*h/3;
+}
+function fmt(n,d=3){
+  return Number.isFinite(n) ? Number(n).toLocaleString('es-CO',{maximumFractionDigits:d,minimumFractionDigits:0}) : '—';
+}
+function currentScenario(){
+  return scenarios[state.method].find(s=>s.id===state.scenarioId) || scenarios[state.method][0];
+}
+function buildMethodButtons(){
+  methodButtons.innerHTML='';
+  methods.forEach(m=>{
+    const btn=document.createElement('button');
+    btn.className='method-btn'+(m.id===state.method?' active':'');
+    btn.innerHTML=`<strong>${m.name}</strong><div class="tiny">${m.blurb}</div>`;
+    btn.onclick=()=>{ state.method=m.id; state.scenarioId=scenarios[m.id][0].id; syncUI(); };
+    methodButtons.appendChild(btn);
+  });
+}
+function populateScenarios(){
+  scenarioSelect.innerHTML='';
+  scenarios[state.method].forEach(sc=>{
+    const opt=document.createElement('option');
+    opt.value=sc.id; opt.textContent=sc.label;
+    if(sc.id===state.scenarioId) opt.selected=true;
+    scenarioSelect.appendChild(opt);
+  });
+}
+function widthBase(sc,x){
+  const top = (sc.top || sc.outer)(x);
+  const bottom = (sc.bottom || sc.inner)(x);
+  return Math.max(0, top-bottom);
+}
+function areaIntegrand(sc){
+  if(state.method==='cross'){
+    const shape=shapeData[state.shape];
+    return (x)=>shape.area(widthBase(sc,x));
+  }
+  if(state.method==='disk') return (x)=>Math.PI*Math.pow(sc.outer(x),2);
+  if(state.method==='washer') return (x)=>Math.PI*(Math.pow(sc.outer(x),2)-Math.pow(sc.inner(x),2));
+  if(state.method==='shell') return (x)=>2*Math.PI*x*widthBase(sc,x);
+  return ()=>0;
+}
+function sliceDescriptor(sc,x){
+  if(state.method==='cross'){
+    const base=widthBase(sc,x), area=shapeData[state.shape].area(base);
+    return {
+      element:`base = ${fmt(base)}`,
+      text:`Corte perpendicular al eje x. Se forma un ${shapeData[state.shape].name} con base vertical ${fmt(base)}.`,
+      diff:`A(x₀) ≈ ${fmt(area)}`,
+      diffText:'Área de la sección en la posición actual.'
+    };
+  }
+  if(state.method==='disk'){
+    const r=sc.outer(x), area=Math.PI*r*r;
+    return {
+      element:`r = ${fmt(r)}`,
+      text:`La tira vertical genera un disco de radio ${fmt(r)}.`,
+      diff:`πr² ≈ ${fmt(area)}`,
+      diffText:'Área del disco asociado al corte.'
+    };
+  }
+  if(state.method==='washer'){
+    const R=sc.outer(x), r=sc.inner(x), area=Math.PI*(R*R-r*r);
+    return {
+      element:`R = ${fmt(R)}, r = ${fmt(r)}`,
+      text:`La tira vertical genera una arandela con radio externo ${fmt(R)} e interno ${fmt(r)}.`,
+      diff:`π(R²-r²) ≈ ${fmt(area)}`,
+      diffText:'Área de la arandela asociada al corte.'
+    };
+  }
+  const radius=x, height=widthBase(sc,x), lateral=2*Math.PI*radius*height;
+  return {
+    element:`r = ${fmt(radius)}, h = ${fmt(height)}`,
+    text:`La tira vertical produce un cascarón de radio ${fmt(radius)} y altura ${fmt(height)}.`,
+    diff:`2πrh ≈ ${fmt(lateral)}`,
+    diffText:'Área lateral del cascarón antes de multiplicar por Δx.'
+  };
+}
+function formulaText(sc,volume){
+  if(state.method==='cross'){
+    const shape=shapeData[state.shape];
+    return `V = ∫<sub>${fmt(sc.a,2)}</sub><sup>${fmt(sc.b,2)}</sup> A(x) dx, con ${shape.formula} y base(x) = (${sc.topLabel}) - (${sc.bottomLabel}).<br><strong>Volumen aproximado:</strong> ${fmt(volume,4)} u³`;
+  }
+  if(state.method==='disk') return `V = π ∫<sub>${fmt(sc.a,2)}</sub><sup>${fmt(sc.b,2)}</sup> [${sc.outerLabel}]² dx.<br><strong>Volumen aproximado:</strong> ${fmt(volume,4)} u³`;
+  if(state.method==='washer') return `V = π ∫<sub>${fmt(sc.a,2)}</sub><sup>${fmt(sc.b,2)}</sup> ([${sc.outerLabel}]² - [${sc.innerLabel}]²) dx.<br><strong>Volumen aproximado:</strong> ${fmt(volume,4)} u³`;
+  return `V = 2π ∫<sub>${fmt(sc.a,2)}</sub><sup>${fmt(sc.b,2)}</sup> x·([${sc.topLabel}] - [${sc.bottomLabel}]) dx.<br><strong>Volumen aproximado:</strong> ${fmt(volume,4)} u³`;
+}
+function insightText(){
+  if(state.method==='cross') return 'Aquí conviene pensar en áreas A(x) de rebanadas. No se gira la región: se suma el volumen de cada corte a lo largo del intervalo.';
+  if(state.method==='disk') return 'El método de discos funciona cuando la región toca el eje de giro y cada corte produce un disco sólido sin hueco interior.';
+  if(state.method==='washer') return 'Usa arandelas cuando al girar la región aparece un hueco. Cada sección es un disco externo menos un disco interno.';
+  return 'Los cascarones cilíndricos son potentes cuando una tira vertical, al girar alrededor del eje y, genera una capa de radio x y altura igual a la región.';
+}
+function noteText(){
+  if(state.method==='cross') return 'base plana y la forma de la sección transversal se pueden ver de manera directa.';
+  if(state.method==='disk' || state.method==='washer') return 'Aquí la visualización evita que la fórmula se sienta arbitraria: se ve exactamente qué radio externo e interno produce cada corte.';
+  return 'La vista del cascarón ayuda a entender por qué el integrando usa radio × altura × 2π.';
+}
+
+function drawAxes(ctx, mapX, mapY, xMin, xMax, yMin, yMax, pad){
+  ctx.save();
+  ctx.strokeStyle='rgba(148,163,184,.18)'; ctx.lineWidth=1;
+  for(let i=0;i<=6;i++){
+    const gx = pad + (ctx.canvas.width-2*pad)*(i/6);
+    const gy = pad + (ctx.canvas.height-2*pad)*(i/6);
+    ctx.beginPath(); ctx.moveTo(gx,pad); ctx.lineTo(gx,ctx.canvas.height-pad); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pad,gy); ctx.lineTo(ctx.canvas.width-pad,gy); ctx.stroke();
+  }
+  ctx.strokeStyle='rgba(229,231,235,.75)';
+  if(yMin<=0 && yMax>=0){
+    const y0 = mapY(0); ctx.beginPath(); ctx.moveTo(pad,y0); ctx.lineTo(ctx.canvas.width-pad,y0); ctx.stroke();
+  }
+  if(xMin<=0 && xMax>=0){
+    const x0 = mapX(0); ctx.beginPath(); ctx.moveTo(x0,pad); ctx.lineTo(x0,ctx.canvas.height-pad); ctx.stroke();
+  }
+  ctx.fillStyle='rgba(229,231,235,.8)'; ctx.font='12px system-ui';
+  ctx.fillText('x', ctx.canvas.width-pad+10, mapY(0)+4);
+  ctx.fillText('y', mapX(0)+6, pad-8);
+  ctx.restore();
+}
+
+function drawMain(sc,x0){
+  const pad=60, ctx=mainCtx, W=mainCanvas.width, H=mainCanvas.height;
+  ctx.clearRect(0,0,W,H);
+  const sampleFns = [];
+  if(state.method==='cross' || state.method==='shell'){ sampleFns.push(sc.top, sc.bottom); }
+  else { sampleFns.push(sc.outer, sc.inner); }
+  let yMin=0, yMax=0;
+  for(let i=0;i<=300;i++){
+    const x=sc.a+(sc.b-sc.a)*i/300;
+    sampleFns.forEach(fn=>{ yMin=Math.min(yMin, fn(x)); yMax=Math.max(yMax, fn(x)); });
+  }
+  yMax += (yMax-yMin||1)*0.16 + 0.3;
+  yMin -= (yMax-yMin||1)*0.08;
+  const xMin = Math.min(0, sc.a - 0.15*(sc.b-sc.a||1));
+  const xMax = sc.b + 0.15*(sc.b-sc.a||1);
+  const mapX=(x)=>pad+(x-xMin)/(xMax-xMin)*(W-2*pad);
+  const mapY=(y)=>H-pad-(y-yMin)/(yMax-yMin)*(H-2*pad);
+  drawAxes(ctx,mapX,mapY,xMin,xMax,yMin,yMax,pad);
+
+  const upper = state.method==='cross' || state.method==='shell' ? sc.top : sc.outer;
+  const lower = state.method==='cross' || state.method==='shell' ? sc.bottom : sc.inner;
+
+  ctx.save();
+  ctx.fillStyle='rgba(34,197,94,.18)'; ctx.strokeStyle='rgba(34,197,94,.5)'; ctx.lineWidth=1.5;
+  ctx.beginPath();
+  ctx.moveTo(mapX(sc.a), mapY(lower(sc.a)));
+  for(let i=0;i<=320;i++){ const x=sc.a+(sc.b-sc.a)*i/320; ctx.lineTo(mapX(x), mapY(upper(x))); }
+  for(let i=320;i>=0;i--){ const x=sc.a+(sc.b-sc.a)*i/320; ctx.lineTo(mapX(x), mapY(lower(x))); }
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  const drawCurve=(fn,color)=>{
+    ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=3; ctx.beginPath();
+    for(let i=0;i<=320;i++){
+      const x=sc.a+(sc.b-sc.a)*i/320, y=fn(x);
+      if(i===0) ctx.moveTo(mapX(x), mapY(y)); else ctx.lineTo(mapX(x), mapY(y));
+    }
+    ctx.stroke(); ctx.restore();
+  };
+  drawCurve(upper,'#38bdf8');
+  if(!(state.method==='disk' && Math.abs(sc.inner(x0))<1e-9)) drawCurve(lower,'#f59e0b');
+
+  const dx=(sc.b-sc.a)/14;
+  const left=Math.max(sc.a,x0-dx/2), right=Math.min(sc.b,x0+dx/2);
+  ctx.save();
+  ctx.fillStyle='rgba(248,113,113,.28)'; ctx.strokeStyle='#f87171'; ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(mapX(left), mapY(lower(left)));
+  ctx.lineTo(mapX(left), mapY(upper(left)));
+  ctx.lineTo(mapX(right), mapY(upper(right)));
+  ctx.lineTo(mapX(right), mapY(lower(right)));
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  ctx.save(); ctx.setLineDash([6,6]); ctx.strokeStyle='rgba(248,113,113,.9)';
+  ctx.beginPath();
+  if(state.method==='shell'){
+    ctx.moveTo(mapX(x0), mapY(0)); ctx.lineTo(mapX(x0), mapY(upper(x0)));
+  } else {
+    ctx.moveTo(mapX(x0), mapY(lower(x0))); ctx.lineTo(mapX(x0), mapY(upper(x0)));
+  }
+  ctx.stroke(); ctx.restore();
+
+  ctx.fillStyle='rgba(229,231,235,.86)'; ctx.font='13px system-ui';
+  ctx.fillText(`a = ${fmt(sc.a,2)}`, mapX(sc.a)-8, mapY(0)+20);
+  ctx.fillText(`b = ${fmt(sc.b,2)}`, mapX(sc.b)-8, mapY(0)+20);
+  ctx.fillText(`x₀ = ${fmt(x0,2)}`, mapX(x0)+8, mapY(upper(x0))-12);
+}
+
+function ellipse(ctx,cx,cy,rx,ry,fill,stroke){
+  ctx.beginPath(); ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2); if(fill){ctx.fillStyle=fill; ctx.fill();} if(stroke){ctx.strokeStyle=stroke; ctx.stroke();}
+}
+function drawCrossSectionPreview(ctx,W,H,sc,x0){
+  ctx.clearRect(0,0,W,H);
+  const base=widthBase(sc,x0); const scale=Math.min(220/(base||1), 170); const size=base*scale;
+  ctx.save(); ctx.translate(W*0.52,H*0.56);
+  ctx.strokeStyle='rgba(148,163,184,.25)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(-290,0); ctx.lineTo(290,0); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0,-150); ctx.lineTo(0,120); ctx.stroke();
+  ctx.fillStyle='rgba(229,231,235,.88)'; ctx.font='14px system-ui';
+  ctx.fillText('corte visto de frente', -290,-120);
+  if(state.shape==='square'){
+    ctx.fillStyle='rgba(56,189,248,.22)'; ctx.strokeStyle='#38bdf8'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.rect(-size/2,-size/2,size,size); ctx.fill(); ctx.stroke();
+  } else if(state.shape==='triangle'){
+    const h=Math.sqrt(3)/2*size; ctx.fillStyle='rgba(56,189,248,.22)'; ctx.strokeStyle='#38bdf8'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(-size/2,h/3); ctx.lineTo(size/2,h/3); ctx.lineTo(0,-2*h/3); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else {
+    const r=size/2; ctx.fillStyle='rgba(56,189,248,.22)'; ctx.strokeStyle='#38bdf8'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(0,0,r,Math.PI,0); ctx.lineTo(r,0); ctx.lineTo(-r,0); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  ctx.strokeStyle='#f87171'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(-size/2,0); ctx.lineTo(size/2,0); ctx.stroke();
+  ctx.fillStyle='rgba(229,231,235,.92)';
+  ctx.fillText(`base(x₀) = ${fmt(base)}`, -76,90);
+  ctx.fillText(shapeData[state.shape].name, -64,118);
+  ctx.restore();
+  document.getElementById('secondaryTitle').textContent = 'Vista de la sección transversal';
+  document.getElementById('secondaryCaption').textContent = 'El corte perpendicular al eje x se convierte en una figura plana cuya área A(x) se integra a lo largo del intervalo.';
+}
+function drawRevolutionPreview(ctx,W,H,sc,x0){
+  ctx.clearRect(0,0,W,H);
+  const isWasher = state.method==='washer';
+  const padX=70, axisY=H*0.68;
+  let maxR=0;
+  for(let i=0;i<=100;i++){
+    const x=sc.a+(sc.b-sc.a)*i/100;
+    maxR=Math.max(maxR, sc.outer(x));
+  }
+  const scaleX=(W-2*padX)/(sc.b-sc.a); const scaleR=(H*0.38)/maxR;
+  ctx.save();
+  ctx.strokeStyle='rgba(229,231,235,.8)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(padX,axisY); ctx.lineTo(W-padX,axisY); ctx.stroke();
+  ctx.fillStyle='rgba(229,231,235,.85)'; ctx.font='13px system-ui'; ctx.fillText('eje de giro', W-padX+10, axisY+4);
+
+  for(let i=0;i<26;i++){
+    const x=sc.a+(sc.b-sc.a)*i/25;
+    const cx=padX+(x-sc.a)*scaleX;
+    const R=sc.outer(x)*scaleR;
+    const r=(isWasher?sc.inner(x):0)*scaleR;
+    ctx.strokeStyle=i/25 < (x0-sc.a)/(sc.b-sc.a) ? 'rgba(74,222,128,.28)' : 'rgba(148,163,184,.16)';
+    ctx.fillStyle=i/25 < (x0-sc.a)/(sc.b-sc.a) ? 'rgba(34,197,94,.08)' : 'rgba(255,255,255,.025)';
+    ellipse(ctx,cx,axisY,R*0.28,R,ctx.fillStyle,ctx.strokeStyle);
+    if(r>1) ellipse(ctx,cx,axisY,r*0.28,r,'rgba(2,6,23,.95)','rgba(245,158,11,.45)');
+  }
+  const cx=padX+(x0-sc.a)*scaleX;
+  const R=sc.outer(x0)*scaleR; const r=(isWasher?sc.inner(x0):0)*scaleR;
+  ctx.strokeStyle='#f87171'; ctx.lineWidth=3; ellipse(ctx,cx,axisY,R*0.28,R,'rgba(248,113,113,.14)','#f87171');
+  if(r>1) ellipse(ctx,cx,axisY,r*0.28,r,'rgba(2,6,23,.95)','#f59e0b');
+  ctx.fillStyle='rgba(229,231,235,.9)';
+  ctx.fillText(isWasher ? 'arandela representativa' : 'disco representativo', cx-64, axisY-R-18);
+  ctx.restore();
+  document.getElementById('secondaryTitle').textContent = 'Vista geométrica del sólido';
+  document.getElementById('secondaryCaption').textContent = isWasher
+    ? 'Cada corte vertical genera una arandela: un disco externo menos el hueco interno.'
+    : 'Cada corte vertical genera un disco sólido. La superposición de discos construye el volumen de revolución.';
+}
+function drawShellPreview(ctx,W,H,sc,x0){
+  ctx.clearRect(0,0,W,H);
+  const axisX=W*0.38, baseY=H-50;
+  const maxR=sc.b;
+  let maxH=0;
+  for(let i=0;i<=100;i++){
+    const x=sc.a+(sc.b-sc.a)*i/100;
+    maxH=Math.max(maxH, sc.top(x));
+  }
+  const scaleR=(W*0.34)/maxR, scaleH=(H*0.72)/maxH;
+  ctx.save();
+  ctx.strokeStyle='rgba(229,231,235,.82)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(axisX,25); ctx.lineTo(axisX,baseY+10); ctx.stroke();
+  ctx.fillStyle='rgba(229,231,235,.88)'; ctx.font='13px system-ui'; ctx.fillText('eje y', axisX-10,20);
+  for(let i=0;i<16;i++){
+    const x=sc.a+(sc.b-sc.a)*(i+1)/16;
+    const radius=x*scaleR, h=widthBase(sc,x)*scaleH, ry=Math.max(4,radius*0.18);
+    const yTop=baseY-h;
+    ctx.strokeStyle=i/16 < (x0-sc.a)/(sc.b-sc.a) ? 'rgba(74,222,128,.28)' : 'rgba(148,163,184,.18)';
+    ctx.lineWidth=1.5;
+    ellipse(ctx,axisX,yTop,radius,ry,null,ctx.strokeStyle);
+    ellipse(ctx,axisX,baseY,radius,ry,null,ctx.strokeStyle);
+    ctx.beginPath(); ctx.moveTo(axisX-radius,yTop); ctx.lineTo(axisX-radius,baseY); ctx.moveTo(axisX+radius,yTop); ctx.lineTo(axisX+radius,baseY); ctx.stroke();
+  }
+  const radius=x0*scaleR, h=widthBase(sc,x0)*scaleH, ry=Math.max(5,radius*0.18), yTop=baseY-h;
+  ctx.strokeStyle='#f87171'; ctx.lineWidth=2.8;
+  ellipse(ctx,axisX,yTop,radius,ry,'rgba(248,113,113,.10)','#f87171');
+  ellipse(ctx,axisX,baseY,radius,ry,null,'#f87171');
+  ctx.beginPath(); ctx.moveTo(axisX-radius,yTop); ctx.lineTo(axisX-radius,baseY); ctx.moveTo(axisX+radius,yTop); ctx.lineTo(axisX+radius,baseY); ctx.stroke();
+  ctx.fillStyle='rgba(229,231,235,.9)'; ctx.fillText('cascarón representativo', axisX+radius+16, yTop+8);
+  ctx.restore();
+  document.getElementById('secondaryTitle').textContent = 'Vista geométrica del cascarón';
+  document.getElementById('secondaryCaption').textContent = 'La tira vertical se convierte en una capa cilíndrica. El volumen depende del radio x, la altura de la región y el espesor Δx.';
+}
+
+function updateStats(){
+  const sc=currentScenario(); const x0=sc.a + state.t*(sc.b-sc.a);
+  const vol=simpson(areaIntegrand(sc), sc.a, sc.b, 700);
+  const desc=sliceDescriptor(sc,x0);
+  document.getElementById('intervalValue').textContent = `[${fmt(sc.a,2)}, ${fmt(sc.b,2)}]`;
+  document.getElementById('sliceLabel').textContent = fmt(x0,2);
+  document.getElementById('elementValue').textContent = desc.element;
+  document.getElementById('elementText').textContent = desc.text;
+  document.getElementById('diffValue').textContent = desc.diff;
+  document.getElementById('diffText').textContent = desc.diffText;
+  document.getElementById('volumeValue').textContent = `${fmt(vol,4)} u³`;
+  document.getElementById('volumeText').textContent = 'Aproximación numérica obtenida con integración compuesta.';
+  document.getElementById('formulaBox').innerHTML = formulaText(sc,vol);
+  document.getElementById('insightBox').innerHTML = insightText();
+  document.getElementById('footerNote').textContent = noteText();
+  drawMain(sc,x0);
+  if(state.method==='cross') drawCrossSectionPreview(secCtx,secCanvas.width,secCanvas.height,sc,x0);
+  else if(state.method==='shell') drawShellPreview(secCtx,secCanvas.width,secCanvas.height,sc,x0);
+  else drawRevolutionPreview(secCtx,secCanvas.width,secCanvas.height,sc,x0);
+}
+function syncUI(){
+  buildMethodButtons();
+  populateScenarios();
+  shapeField.style.display = state.method==='cross' ? 'grid' : 'none';
+  scenarioSelect.value = state.scenarioId;
+  shapeSelect.value = state.shape;
+  updateStats();
+}
+
+scenarioSelect.addEventListener('change', e=>{ state.scenarioId=e.target.value; updateStats(); });
+shapeSelect.addEventListener('change', e=>{ state.shape=e.target.value; updateStats(); });
+sliceSlider.addEventListener('input', e=>{ state.t=Number(e.target.value)/100; updateStats(); });
+
+syncUI();
+</script>
+</body>
+</html>
